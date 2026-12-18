@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ED — Vetores e Matrizes (lacunas)</title>
+<style>
+:root{--ink:#1f2937;--g:#0f6b3a;--bg:#f6f7f9;--line:#d6d9de}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Arial,sans-serif;padding-bottom:90px}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:6px 0}h2{font-size:17px;margin:26px 0 8px;color:var(--g)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.card.ok{border-color:#2e9e5b;box-shadow:inset 4px 0 0 #2e9e5b}.card.bad{border-color:#d9534f;box-shadow:inset 4px 0 0 #d9534f}
+label{display:block;font-weight:600;margin:8px 0 3px;font-size:14px}
+input[type=text]{padding:7px 9px;font-size:15px;border:1px solid #aab;border-radius:6px}
+#nome{width:100%}#mat{width:80px}
+pre.code{background:#f3f4f6;border-radius:8px;padding:10px;overflow-x:auto;font:14px/1.9 ui-monospace,Consolas,monospace;margin:8px 0}
+pre.code input,pre.code select{font:14px ui-monospace,Consolas,monospace;padding:1px 4px;border:1px solid #2b6cb0;background:#eef6ff;border-radius:4px;color:#0b3a6b}
+pre.code input{width:7ch;text-align:center}
+button{padding:8px 14px;font-size:15px;border:1px solid #0f6b3a;background:#0f6b3a;color:#fff;border-radius:7px;cursor:pointer}
+button.sec{background:#fff;color:#0f6b3a}button:disabled{opacity:.45;cursor:not-allowed}
+.res{margin-top:8px;font-size:14px}.res b.ok{color:#0a7a2f}.res b.bad{color:#b00020}
+.hint{margin-top:8px;background:#fff7e6;border-left:3px solid #e0a100;padding:6px 10px;font-size:14px;display:none}
+.vals{font:14px ui-monospace,Consolas,monospace;background:#eef6ff;border-radius:8px;padding:10px;white-space:pre;overflow-x:auto}
+code{font-family:ui-monospace,Consolas,monospace;background:#eef0f3;padding:0 4px;border-radius:4px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+#codigo{font:bold 16px ui-monospace,Consolas,monospace;background:#f3f4f6;padding:5px 10px;border-radius:6px}
+.small{font-size:13px;color:#555}
+</style></head><body><main>
+<h1>Estrutura de Dados — Vetores e Matrizes</h1>
+<p class="small">IFMA — Campus Pinheiro · Atividade prática com lacunas (100 min). Tudo roda no seu navegador: nada para instalar.</p>
+
+<div class="card" id="setup">
+  <label for="nome">Nome completo</label><input type="text" id="nome" autocomplete="off" placeholder="como está na chamada">
+  <label for="mat">2 últimos dígitos da matrícula</label><input type="text" id="mat" maxlength="2" inputmode="numeric" placeholder="07">
+  <p class="small">Seus números (vetor e matriz) dependem desses dois dígitos. Os de um colega são diferentes dos seus.</p>
+  <button id="iniciar">Começar</button>
+</div>
+
+<div id="corpo" style="display:none">
+<div class="card">
+  <b>Como funciona.</b> Em cada exercício falta um pedaço do código. Preencha as lacunas
+  (<span style="background:#eef6ff;border:1px solid #2b6cb0;border-radius:4px;padding:0 4px">caixas azuis</span>) e clique em <b>Verificar</b>.
+  Seu código é executado de verdade com os <i>seus</i> dados; se o resultado bater, aparece OK. Pode tentar quantas vezes quiser.
+  <ul>
+   <li>Caixa de texto: um índice, número ou conta (<code>i</code>, <code>j</code>, <code>N - 1</code>, <code>i - 1</code>, <code>v[i]</code>).</li>
+   <li>Caixa com seta: escolha o operador.</li>
+   <li>Índices vão de <code>0</code> até <code>N - 1</code>. Em <code>m[i][j]</code>: <code>i</code> é a linha e <code>j</code> a coluna.</li>
+  </ul>
+  Já estão declaradas: <code>int i, j, aux, soma, maior, pos_maior, soma_pares, alvo, pos, comparacoes, onde, novo, soma_total, soma_diag, maior_m, lin, col, soma_sup;</code>
+  e os arrays <code>v</code> (N = 10), <code>w</code> (N + 1), <code>m</code>, <code>t</code> (matrizes 4 × 4) e <code>sl</code> (4 posições).
+</div>
+<div class="card"><b>Seus dados</b><div class="vals" id="vals"></div></div>
+<div id="lista"></div>
+</div>
+
+<div id="bar" style="display:none">
+  <span><b id="placar">0/12</b> <span class="small">(+<span id="bon">0</span> bônus)</span></span>
+  <span class="small">Código de resultado:</span> <span id="codigo">—</span>
+  <button class="sec" id="copiar">Copiar</button>
+</div>
+</main>
+
+<script>
+//LOGIC-START
+const N=10,L=4,NEX=13;
+const ROT=["A1","A2","A3","A4","A5","A6","B1","B2","B3","B4","B5","B6","BON"];
+const T=[ // [rotulo, titulo, enunciado, dica, template]
+["A1","Soma dos elementos","Some todos os elementos de <code>v</code> em <code>soma</code>.","O laço já percorre i de 0 a N-1. O que você soma a cada volta: o índice ou o elemento naquela posição?",
+`soma = 0;
+for (i = 0; i < N; i++) {
+    soma = soma + v[{{v:i}}];
+}
+registrar(soma);`],
+["A2","Maior elemento e sua posição","Guarde o maior valor em <code>maior</code> e o índice dele em <code>pos_maior</code>.","Para achar o MAIOR, você troca quando o elemento atual é ___ que o maior até agora. Ao trocar, atualize valor E posição.",
+`maior = v[0];
+pos_maior = 0;
+for (i = 1; i < N; i++) {
+    if (v[i] {{o:>}} maior) {
+        maior = v[{{v:i}}];
+        pos_maior = {{v:i}};
+    }
+}
+registrar(maior * 10 + pos_maior);`],
+["A3","Soma dos elementos pares","Some apenas os elementos pares de <code>v</code>. Par: resto da divisão por 2 igual a zero.","O operador de resto é %. E a gente soma o VALOR do elemento, não o número 1 (isso seria contar).",
+`soma_pares = 0;
+for (i = 0; i < N; i++) {
+    if (v[i] {{o:%}} 2 == 0) {
+        soma_pares = soma_pares + {{v:v[i]}};
+    }
+}
+registrar(soma_pares);`],
+["A4","Inverter o vetor","Troque cada elemento com o seu espelho, só até a metade, para o vetor ficar de trás para frente.","Se o laço for até N, cada par é trocado duas vezes e o vetor volta ao original. O espelho de i é j = N - 1 - i.",
+`for (i = 0; i < {{v:N / 2}}; i++) {
+    j = N - 1 - i;
+    aux = v[i];
+    v[i] = v[{{v:j}}];
+    v[{{v:j}}] = aux;
+}
+registrar(checksum(v, N));`],
+["A5","Busca linear","Ache a posição de <code>alvo</code>. O laço deve parar assim que achar, por isso <code>comparacoes</code> conta quantos elementos foram olhados.","Qual comando interrompe um laço? Escreva só a palavra, sem ponto e vírgula (ela já está no código).",
+`alvo = v[MAT % (N - 1)];
+pos = -1;
+comparacoes = 0;
+for (i = 0; i < N; i++) {
+    comparacoes = comparacoes + 1;
+    if (v[i] {{o:==}} alvo) {
+        pos = {{v:i}};
+        {{v:break}};
+    }
+}
+registrar(pos * 100 + comparacoes);`],
+["A6","Inserir 77 na posição 2","Copie <code>v</code> em <code>w</code> e insira <code>novo</code> na posição <code>onde</code>, empurrando os outros para a direita, de TRÁS PARA FRENTE.","Se empurrar de frente para trás, o mesmo valor é copiado por todo o vetor. Cada posição i recebe o valor da posição anterior.",
+`for (i = 0; i < N; i++) {
+    w[i] = v[i];
+}
+w[N] = 0;
+onde = 2;
+novo = 77;
+for (i = N; i > {{v:onde}}; i--) {
+    w[i] = w[{{v:i - 1}}];
+}
+w[{{v:onde}}] = novo;
+registrar(checksum(w, N + 1));`],
+["B1","Soma de todos os elementos da matriz","Some todos os elementos de <code>m</code>.","Dois laços: i percorre as linhas, j as colunas. Use os dois dentro dos colchetes.",
+`soma_total = 0;
+for (i = 0; i < L; i++) {
+    for (j = 0; j < L; j++) {
+        soma_total = soma_total + m[{{v:i}}][{{v:j}}];
+    }
+}
+registrar(soma_total);`],
+["B2","Soma da diagonal principal","A diagonal principal tem os elementos em que linha == coluna.","Na diagonal, a coluna é igual à linha.",
+`soma_diag = 0;
+for (i = 0; i < L; i++) {
+    soma_diag = soma_diag + m[i][{{v:i}}];
+}
+registrar(soma_diag);`],
+["B3","Matriz transposta","Em <code>t</code>, as linhas de <code>m</code> viram colunas.","t[i][j] recebe m[j][i]: linha e coluna trocadas de lugar. Se copiar m[i][j], a matriz sai igual.",
+`for (i = 0; i < L; i++) {
+    for (j = 0; j < L; j++) {
+        t[i][j] = m[{{v:j}}][{{v:i}}];
+    }
+}
+registrar(checksum(t, L * L));`],
+["B4","Soma de cada linha","<code>sl[i]</code> deve guardar a soma da linha i de <code>m</code>.","Antes de somar a linha, o acumulador precisa começar em quê? E a linha i é fixa enquanto j varre as colunas.",
+`for (i = 0; i < L; i++) {
+    sl[i] = {{v:0}};
+    for (j = 0; j < L; j++) {
+        sl[i] = sl[i] + m[{{v:i}}][{{v:j}}];
+    }
+}
+registrar(checksum(sl, L));`],
+["B5","Maior da matriz e onde está","Guarde o maior em <code>maior_m</code>, e a linha e a coluna dele em <code>lin</code> e <code>col</code>.","Mesmo raciocínio do A2, agora com dois índices. Cuidado para não trocar linha e coluna.",
+`maior_m = m[0][0];
+lin = 0;
+col = 0;
+for (i = 0; i < L; i++) {
+    for (j = 0; j < L; j++) {
+        if (m[i][j] {{o:>}} maior_m) {
+            maior_m = m[{{v:i}}][{{v:j}}];
+            lin = {{v:i}};
+            col = {{v:j}};
+        }
+    }
+}
+registrar(maior_m * 100 + lin * 10 + col);`],
+["B6","Soma acima da diagonal principal","\"Acima da diagonal\" = elementos em que a coluna é MAIOR que a linha.","Pense em m[0][3]: linha 0, coluna 3. Está acima. Então a condição é coluna ___ linha.",
+`soma_sup = 0;
+for (i = 0; i < L; i++) {
+    for (j = 0; j < L; j++) {
+        if (j {{o:>}} i) {
+            soma_sup = soma_sup + m[i][j];
+        }
+    }
+}
+registrar(soma_sup);`],
+["BON","BÔNUS — Bubble sort","Ordene <code>v</code> em ordem crescente comparando vizinhos (<code>j</code> e <code>j + 1</code>) e trocando quando estiverem fora de ordem.","Se o da esquerda é MAIOR que o da direita, estão fora de ordem. O vizinho de j é j + 1. A troca usa aux, como no A4.",
+`for (i = 0; i < N - 1; i++) {
+    for (j = 0; j < N - 1 - i; j++) {
+        if (v[j] {{o:>}} v[{{v:j + 1}}]) {
+            aux = v[j];
+            v[j] = v[{{v:j + 1}}];
+            v[{{v:j + 1}}] = aux;
+        }
+    }
+}
+registrar(checksum(v, N));`]
+];
+const BLK=/\{\{([vo]):([^}]*)\}\}/g;
+function respostasRef(tpl){const r=[];tpl.replace(BLK,(_,k,a)=>{r.push(a);return ''});return r}
+function montar(tpl,resp){let i=0;return tpl.replace(BLK,()=>resp[i++])}
+function dados(MAT){
+  const base=[];for(let i=0;i<N;i++)base.push(10+((MAT*7+i*37)%89));
+  const m=[];for(let i=0;i<L;i++){m.push([]);for(let j=0;j<L;j++)m[i].push(10+((MAT*13+23*(i*L+j)+17*i*j+9*i*i)%89))}
+  return {base,m};
+}
+function corpoFuncao(code){
+  return `
+const N=10,L=4;
+const D=(${dados.toString()})(MAT);
+let v=D.base.slice(), w=new Array(N+1).fill(0), m=D.m.map(r=>r.slice());
+let t=[0,1,2,3].map(()=>[0,0,0,0]), sl=[0,0,0,0];
+let i,j,aux,soma,maior,pos_maior,soma_pares,alvo,pos,comparacoes,onde,novo,soma_total,soma_diag,maior_m,lin,col,soma_sup;
+let __r;
+function registrar(x){__r=x}
+function checksum(a,n){const f=[].concat(...a.map(e=>Array.isArray(e)?e:[e]));let s=0;for(let k=0;k<n;k++)s+=(k+1)*f[k];return s}
+${code}
+return __r;`;
+}
+function executar(tpl,resp,MAT){ // síncrono (testes)
+  return (new Function('MAT',corpoFuncao(montar(tpl,resp))))(MAT);
+}
+function esperado(MAT){return T.map(t=>executar(t[4],respostasRef(t[4]),MAT))}
+function fnv(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return h}
+function normNome(n){return n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"")}
+function codigo(nome,mat2,mask){return 'ED-'+mat2+'-'+fnv(normNome(nome)+'|'+mat2+'|'+mask).toString(16).toUpperCase().padStart(8,'0')}
+const SEGURO=/^[A-Za-z0-9_\s\[\]()+\-*\/%<>=!&|.]{1,40}$/;
+//LOGIC-END
+
+/* ---------- interface ---------- */
+let MAT=0,NOME='',ESP=[],PASSOU=new Array(NEX).fill(false);
+const $=id=>document.getElementById(id);
+function chave(){return 'ed-vm-'+normNome(NOME)+'-'+MAT}
+function salvar(){try{localStorage.setItem(chave(),JSON.stringify({p:PASSOU,r:coletar()}))}catch(e){}}
+function coletar(){return [...document.querySelectorAll('[data-ex]')].map(e=>e.value)}
+function criarWorker(){
+  const src='onmessage=e=>{try{const v=(new Function("MAT",e.data.body))(e.data.MAT);postMessage({v})}catch(err){postMessage({err:String(err)})}}';
+  return new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+}
+function rodar(body,mat){
+  return new Promise(res=>{
+    let w;try{w=criarWorker()}catch(e){try{res({v:(new Function('MAT',body))(mat)})}catch(er){res({err:String(er)})}return}
+    const to=setTimeout(()=>{w.terminate();res({err:'Tempo esgotado: o código ficou preso em um laço (confira as condições e os incrementos).'})},1500);
+    w.onmessage=e=>{clearTimeout(to);w.terminate();res(e.data)};
+    w.onerror=e=>{clearTimeout(to);w.terminate();res({err:e.message||'erro'})};
+    w.postMessage({body,MAT:mat});
+  });
+}
+function construir(){
+  const lista=$('lista');lista.innerHTML='';let parte='';
+  T.forEach((t,k)=>{
+    const p=k<6?'Parte A — Vetores':k<12?'Parte B — Matrizes':'Bônus';
+    if(p!==parte){const h=document.createElement('h2');h.textContent=p;lista.appendChild(h);parte=p}
+    const c=document.createElement('div');c.className='card';c.id='c'+k;
+    let html='<b>'+t[0]+' · '+t[1]+'</b><p>'+t[2]+'</p><pre class="code">';
+    const partes=t[4].split(BLK); // texto, kind, ans, texto, ...
+    for(let q=0;q<partes.length;q+=3){
+      html+=partes[q].replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      if(q+1<partes.length){
+        if(partes[q+1]==='o')html+='<select data-ex="'+k+'"><option value="">?</option>'+['<','>','<=','>=','==','!=','%'].map(o=>'<option>'+o.replace('<','&lt;').replace('>','&gt;')+'</option>').join('')+'</select>';
+        else html+='<input type="text" data-ex="'+k+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="___">';
+      }
+    }
+    html+='</pre><button data-v="'+k+'">Verificar</button> <button class="sec" data-h="'+k+'">Dica</button><div class="res" id="r'+k+'"></div><div class="hint" id="h'+k+'">'+t[3]+'</div>';
+    c.innerHTML=html;lista.appendChild(c);
+  });
+  lista.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>verificar(+b.dataset.v));
+  lista.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const h=$('h'+b.dataset.h);h.style.display=h.style.display==='block'?'none':'block'});
+  lista.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>{ const k=+e.dataset.ex; if(PASSOU[k]){PASSOU[k]=false;marcar(k,null);atualizar()} salvar()}));
+}
+function campos(k){return [...document.querySelectorAll('[data-ex="'+k+'"]')]}
+function marcar(k,ok){const c=$('c'+k);c.classList.remove('ok','bad');if(ok===true)c.classList.add('ok');if(ok===false)c.classList.add('bad')}
+async function verificar(k){
+  const r=$('r'+k),cs=campos(k),resp=cs.map(e=>e.value.trim());
+  if(resp.some(x=>!x)){r.innerHTML='<b class="bad">Preencha todas as lacunas.</b>';marcar(k,false);PASSOU[k]=false;atualizar();return}
+  if(resp.some(x=>!SEGURO.test(x))){r.innerHTML='<b class="bad">Use só letras, números, colchetes, parênteses e operadores aritméticos (sem ponto e vírgula).</b>';marcar(k,false);PASSOU[k]=false;atualizar();return}
+  const body=corpoFuncao(montar(T[k][4],resp));
+  r.textContent='Executando…';
+  const out=await rodar(body,MAT);
+  if(out.err){r.innerHTML='<b class="bad">Erro: '+out.err.replace(/</g,'&lt;')+'</b>';marcar(k,false);PASSOU[k]=false}
+  else{
+    const ok=out.v===ESP[k];
+    r.innerHTML=(ok?'<b class="ok">OK</b>':'<b class="bad">FALHOU</b>')+' — seu código calculou <code>'+out.v+'</code>'+(ok?'':'. Releia o enunciado, confira índices e operador (use a Dica se precisar).');
+    marcar(k,ok);PASSOU[k]=ok;
+  }
+  atualizar();salvar();
+}
+function atualizar(){
+  let a=0,b=0,bon=0,mask=0;
+  PASSOU.forEach((p,k)=>{if(p){mask|=1<<k;if(k<6)a++;else if(k<12)b++;else bon++}});
+  $('placar').textContent=(a+b)+'/12';$('bon').textContent=bon;
+  $('codigo').textContent=codigo(NOME,('0'+MAT).slice(-2),mask);
+}
+$('iniciar').onclick=()=>{
+  const n=$('nome').value.trim(),m=$('mat').value.trim();
+  if(normNome(n).length<5||n.split(/\s+/).length<2){alert('Digite o nome completo.');return}
+  if(!/^\d\d$/.test(m)){alert('A matrícula são exatamente 2 dígitos (ex.: 07).');return}
+  NOME=n;MAT=parseInt(m,10);ESP=esperado(MAT);
+  const D=dados(MAT);
+  $('vals').textContent='Aluno: '+NOME+' | matrícula: '+m+'\n\nv = { '+D.base.join(', ')+' }   (N = '+N+')\n\nm =\n'+D.m.map(r=>'   '+r.map(x=>String(x).padStart(4)).join('')).join('\n');
+  $('setup').style.display='none';$('corpo').style.display='block';$('bar').style.display='flex';
+  construir();
+  try{const s=JSON.parse(localStorage.getItem(chave())||'null');
+    if(s){const es=[...document.querySelectorAll('[data-ex]')];s.r.forEach((x,i)=>{if(es[i])es[i].value=x});PASSOU=s.p;PASSOU.forEach((p,k)=>{if(p)marcar(k,true)})}}catch(e){}
+  atualizar();
+};
+$('copiar').onclick=()=>{const t=$('codigo').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('copiar').textContent='Copiado!';setTimeout(()=>$('copiar').textContent='Copiar',1500)}).catch(()=>prompt('Copie o código:',t))};
+</script></body></html>
