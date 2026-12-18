@@ -25,7 +25,7 @@ code{font-family:ui-monospace,Consolas,monospace;background:#eef0f3;padding:0 4p
 .small{font-size:13px;color:#555}
 </style></head><body><main>
 <h1>Estrutura de Dados — Vetores e Matrizes</h1>
-<p class="small">IFMA — Campus Pinheiro · Atividade prática com lacunas (100 min). Tudo roda no seu navegador: nada para instalar.</p>
+<p class="small">IFMA — Campus Pinheiro · Atividade prática com lacunas (18 exercícios + 2 bônus). Tudo roda no seu navegador: nada para instalar.</p>
 
 <div class="card" id="setup">
   <label for="nome">Nome completo</label><input type="text" id="nome" autocomplete="off" placeholder="como está na chamada">
@@ -44,15 +44,15 @@ code{font-family:ui-monospace,Consolas,monospace;background:#eef0f3;padding:0 4p
    <li>Caixa com seta: escolha o operador.</li>
    <li>Índices vão de <code>0</code> até <code>N - 1</code>. Em <code>m[i][j]</code>: <code>i</code> é a linha e <code>j</code> a coluna.</li>
   </ul>
-  Já estão declaradas: <code>int i, j, aux, soma, maior, pos_maior, soma_pares, alvo, pos, comparacoes, onde, novo, soma_total, soma_diag, maior_m, lin, col, soma_sup;</code>
-  e os arrays <code>v</code> (N = 10), <code>w</code> (N + 1), <code>m</code>, <code>t</code> (matrizes 4 × 4) e <code>sl</code> (4 posições).
+  Já estão declaradas: <code>int i, j, aux, soma, maior, pos_maior, soma_pares, alvo, pos, comparacoes, onde, novo, soma_total, soma_diag, maior_m, lin, col, soma_sup, qtd, soma_idx, soma_sec;</code>
+  e os arrays <code>v</code> (N = 10), <code>w</code> (N + 1), <code>m</code>, <code>t</code> (matrizes 4 × 4), <code>sl</code> e <code>sc</code> (4 posições, começam zerados).
 </div>
 <div class="card"><b>Seus dados</b><div class="vals" id="vals"></div></div>
 <div id="lista"></div>
 </div>
 
 <div id="bar" style="display:none">
-  <span><b id="placar">0/12</b> <span class="small">(+<span id="bon">0</span> bônus)</span></span>
+  <span><b id="placar">0/12</b> <span class="small">(+<span id="bon">0</span>/2 bônus)</span></span>
   <span class="small">Código de resultado:</span> <span id="codigo">—</span>
   <button class="sec" id="copiar">Copiar</button>
 </div>
@@ -60,8 +60,8 @@ code{font-family:ui-monospace,Consolas,monospace;background:#eef0f3;padding:0 4p
 
 <script>
 //LOGIC-START
-const N=10,L=4,NEX=13;
-const ROT=["A1","A2","A3","A4","A5","A6","B1","B2","B3","B4","B5","B6","BON"];
+const N=10,L=4,NEX=20;
+
 const T=[ // [rotulo, titulo, enunciado, dica, template]
 ["A1","Soma dos elementos","Some todos os elementos de <code>v</code> em <code>soma</code>.","O laço já percorre i de 0 a N-1. O que você soma a cada volta: o índice ou o elemento naquela posição?",
 `soma = 0;
@@ -119,6 +119,26 @@ for (i = N; i > {{v:onde}}; i--) {
 }
 w[{{v:onde}}] = novo;
 registrar(checksum(w, N + 1));`],
+["A7","Contar elementos maiores que o primeiro","Conte quantos elementos de <code>v</code> (a partir da posição 1) são maiores que o primeiro elemento, <code>v[0]</code>. Guarde em <code>qtd</code>.","Contar é diferente de somar: cada elemento que passa no teste soma 1 (e não o valor dele). O teste é 'maior que'.",
+`qtd = 0;
+for (i = 1; i < N; i++) {
+    if (v[i] {{o:>}} v[0]) {
+        qtd = qtd + {{v:1}};
+    }
+}
+registrar(qtd);`],
+["A8","Remover o elemento da posição 3","Remova o elemento da posição <code>onde</code> (= 3) empurrando os seguintes UMA posição para a esquerda. O vetor passa a ter N - 1 elementos úteis.","É o contrário da inserção (A6): agora o empurrão é da esquerda para a direita (de frente para trás), e cada posição i recebe o valor da posição seguinte.",
+`onde = 3;
+for (i = onde; i < N - 1; i++) {
+    v[i] = v[{{v:i + 1}}];
+}
+registrar(checksum(v, N - 1));`],
+["A9","Soma dos elementos em posições pares","Some os elementos cujos ÍNDICES são pares (0, 2, 4, 6, 8), e não os valores pares. O laço deve pular de dois em dois.","Para ir de 0 a 2 a 4..., o contador anda de quanto em quanto? Se colocar 0, o laço nunca termina (o programa vai avisar).",
+`soma_idx = 0;
+for (i = 0; i < N; i = i + {{v:2}}) {
+    soma_idx = soma_idx + v[i];
+}
+registrar(soma_idx);`],
 ["B1","Soma de todos os elementos da matriz","Some todos os elementos de <code>m</code>.","Dois laços: i percorre as linhas, j as colunas. Use os dois dentro dos colchetes.",
 `soma_total = 0;
 for (i = 0; i < L; i++) {
@@ -172,7 +192,27 @@ for (i = 0; i < L; i++) {
     }
 }
 registrar(soma_sup);`],
-["BON","BÔNUS — Bubble sort","Ordene <code>v</code> em ordem crescente comparando vizinhos (<code>j</code> e <code>j + 1</code>) e trocando quando estiverem fora de ordem.","Se o da esquerda é MAIOR que o da direita, estão fora de ordem. O vizinho de j é j + 1. A troca usa aux, como no A4.",
+["B7","Soma da diagonal secundária","A diagonal secundária vai do canto superior direito ao inferior esquerdo: <code>m[0][3]</code>, <code>m[1][2]</code>, <code>m[2][1]</code>, <code>m[3][0]</code>.","Linha + coluna dá sempre L - 1. Então, na linha i, a coluna é L - 1 - i.",
+`soma_sec = 0;
+for (i = 0; i < L; i++) {
+    soma_sec = soma_sec + m[i][{{v:L - 1 - i}}];
+}
+registrar(soma_sec);`],
+["B8","Soma de cada coluna","<code>sc[j]</code> deve guardar a soma da coluna j de <code>m</code> (o array <code>sc</code> já começa zerado).","No B4 a linha ficava fixa e a coluna variava. Aqui é o contrário: a coluna j é fixa para cada soma e a linha i varia.",
+`for (j = 0; j < L; j++) {
+    for (i = 0; i < L; i++) {
+        sc[j] = sc[j] + m[{{v:i}}][{{v:j}}];
+    }
+}
+registrar(checksum(sc, L));`],
+["B9","Trocar a primeira e a última linha","Troque de lugar a linha 0 e a linha L - 1 de <code>m</code>, elemento por elemento (use <code>aux</code>).","A última linha é a de índice L - 1 (não L). A troca usa aux, como nos exercícios anteriores.",
+`for (j = 0; j < L; j++) {
+    aux = m[0][j];
+    m[0][j] = m[{{v:L - 1}}][j];
+    m[{{v:L - 1}}][j] = aux;
+}
+registrar(checksum(m, L * L));`],
+["BON","BÔNUS 1 — Bubble sort","Ordene <code>v</code> em ordem crescente comparando vizinhos (<code>j</code> e <code>j + 1</code>) e trocando quando estiverem fora de ordem.","Se o da esquerda é MAIOR que o da direita, estão fora de ordem. O vizinho de j é j + 1. A troca usa aux, como no A4.",
 `for (i = 0; i < N - 1; i++) {
     for (j = 0; j < N - 1 - i; j++) {
         if (v[j] {{o:>}} v[{{v:j + 1}}]) {
@@ -181,6 +221,19 @@ registrar(soma_sup);`],
             v[{{v:j + 1}}] = aux;
         }
     }
+}
+registrar(checksum(v, N));`],
+["BON2","BÔNUS 2 — Selection sort","Ordene <code>v</code> em ordem crescente: a cada volta i, ache a posição do MENOR elemento entre i e o fim (guarde em <code>pos</code>) e troque-o com a posição i.","Procurando o menor: troque pos quando v[j] for MENOR que v[pos]. Depois do laço de dentro, troque v[i] com v[pos].",
+`for (i = 0; i < N - 1; i++) {
+    pos = i;
+    for (j = i + 1; j < N; j++) {
+        if (v[j] {{o:<}} v[{{v:pos}}]) {
+            pos = {{v:j}};
+        }
+    }
+    aux = v[i];
+    v[i] = v[{{v:pos}}];
+    v[{{v:pos}}] = aux;
 }
 registrar(checksum(v, N));`]
 ];
@@ -197,8 +250,8 @@ function corpoFuncao(code){
 const N=10,L=4;
 const D=(${dados.toString()})(MAT);
 let v=D.base.slice(), w=new Array(N+1).fill(0), m=D.m.map(r=>r.slice());
-let t=[0,1,2,3].map(()=>[0,0,0,0]), sl=[0,0,0,0];
-let i,j,aux,soma,maior,pos_maior,soma_pares,alvo,pos,comparacoes,onde,novo,soma_total,soma_diag,maior_m,lin,col,soma_sup;
+let t=[0,1,2,3].map(()=>[0,0,0,0]), sl=[0,0,0,0], sc=[0,0,0,0];
+let i,j,aux,soma,maior,pos_maior,soma_pares,alvo,pos,comparacoes,onde,novo,soma_total,soma_diag,maior_m,lin,col,soma_sup,qtd,soma_idx,soma_sec;
 let __r;
 function registrar(x){__r=x}
 function checksum(a,n){const f=[].concat(...a.map(e=>Array.isArray(e)?e:[e]));let s=0;for(let k=0;k<n;k++)s+=(k+1)*f[k];return s}
@@ -211,14 +264,14 @@ function executar(tpl,resp,MAT){ // síncrono (testes)
 function esperado(MAT){return T.map(t=>executar(t[4],respostasRef(t[4]),MAT))}
 function fnv(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return h}
 function normNome(n){return n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"")}
-function codigo(nome,mat2,mask){return 'ED-'+mat2+'-'+fnv(normNome(nome)+'|'+mat2+'|'+mask).toString(16).toUpperCase().padStart(8,'0')}
+function codigo(nome,mat2,mask){return 'EDW-'+mat2+'-'+fnv(normNome(nome)+'|'+mat2+'|'+mask).toString(16).toUpperCase().padStart(8,'0')}
 const SEGURO=/^[A-Za-z0-9_\s\[\]()+\-*\/%<>=!&|.]{1,40}$/;
 //LOGIC-END
 
 /* ---------- interface ---------- */
 let MAT=0,NOME='',ESP=[],PASSOU=new Array(NEX).fill(false);
 const $=id=>document.getElementById(id);
-function chave(){return 'ed-vm-'+normNome(NOME)+'-'+MAT}
+function chave(){return 'edw-vm-'+normNome(NOME)+'-'+MAT}
 function salvar(){try{localStorage.setItem(chave(),JSON.stringify({p:PASSOU,r:coletar()}))}catch(e){}}
 function coletar(){return [...document.querySelectorAll('[data-ex]')].map(e=>e.value)}
 function criarWorker(){
@@ -237,7 +290,7 @@ function rodar(body,mat){
 function construir(){
   const lista=$('lista');lista.innerHTML='';let parte='';
   T.forEach((t,k)=>{
-    const p=k<6?'Parte A — Vetores':k<12?'Parte B — Matrizes':'Bônus';
+    const p=k<9?'Parte A — Vetores':k<18?'Parte B — Matrizes':'Bônus';
     if(p!==parte){const h=document.createElement('h2');h.textContent=p;lista.appendChild(h);parte=p}
     const c=document.createElement('div');c.className='card';c.id='c'+k;
     let html='<b>'+t[0]+' · '+t[1]+'</b><p>'+t[2]+'</p><pre class="code">';
@@ -275,8 +328,8 @@ async function verificar(k){
 }
 function atualizar(){
   let a=0,b=0,bon=0,mask=0;
-  PASSOU.forEach((p,k)=>{if(p){mask|=1<<k;if(k<6)a++;else if(k<12)b++;else bon++}});
-  $('placar').textContent=(a+b)+'/12';$('bon').textContent=bon;
+  PASSOU.forEach((p,k)=>{if(p){mask|=1<<k;if(k<9)a++;else if(k<18)b++;else bon++}});
+  $('placar').textContent=(a+b)+'/18';$('bon').textContent=bon;
   $('codigo').textContent=codigo(NOME,('0'+MAT).slice(-2),mask);
 }
 $('iniciar').onclick=()=>{

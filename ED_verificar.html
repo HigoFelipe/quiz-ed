@@ -13,12 +13,13 @@ table{border-collapse:collapse;margin-top:14px;width:100%}td,th{border:1px solid
 <p class="note">Dados que o aluno entrega: nome, 2 últimos dígitos da matrícula e a linha "CODIGO DE RESULTADO: ED-XX-XXXXXXXX".</p>
 <label>Nome (como está em NOME no arquivo)</label><input id="nome">
 <label>Matrícula (2 dígitos)</label><input id="mat" maxlength="2">
-<label>Código (ex.: ED-07-1A2B3C4D)</label><input id="cod">
+<label>Código (EDW-07-… da versão web ou ED-07-… da versão .c)</label><input id="cod">
 <button onclick="verificar()">Verificar</button>
 <div id="out"></div>
 <p class="note">Limite: o código é calculado no navegador/compilador do aluno. Dificulta cópia casual e "chute" de resultado, mas não impede quem edita a tabela de conferência de propósito. Por isso a defesa por sorteio (pedir para explicar uma lacuna) continua necessária.</p>
 <script>
-const ROT=["A1 soma do vetor","A2 maior + posição","A3 soma dos pares","A4 vetor invertido","A5 busca linear","A6 inserção","B1 soma da matriz","B2 diagonal principal","B3 transposta","B4 soma por linha","B5 maior da matriz","B6 acima da diagonal","BÔNUS bubble sort"];
+const ROT13=["A1 soma do vetor","A2 maior + posição","A3 soma dos pares","A4 vetor invertido","A5 busca linear","A6 inserção","B1 soma da matriz","B2 diagonal principal","B3 transposta","B4 soma por linha","B5 maior da matriz","B6 acima da diagonal","BÔNUS bubble sort"];
+const ROT20=["A1 soma do vetor","A2 maior + posição","A3 soma dos pares","A4 vetor invertido","A5 busca linear","A6 inserção","A7 maiores que v[0]","A8 remoção","A9 índices pares","B1 soma da matriz","B2 diagonal principal","B3 transposta","B4 soma por linha","B5 maior da matriz","B6 acima da diagonal","B7 diagonal secundária","B8 soma por coluna","B9 troca de linhas","BÔNUS 1 bubble sort","BÔNUS 2 selection sort"];
 function fnv(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),16777619)>>>0}return h}
 function norm1(n){ // espelha o C: toupper e mantém só A-Z (bytes não ASCII, como acentos, somem)
   let o="";for(const ch of n){const c=ch.toUpperCase();if(c.length===1&&c>="A"&&c<="Z"&&ch.charCodeAt(0)<128)o+=c}return o}
@@ -27,18 +28,18 @@ function verificar(){
   const nome=document.getElementById("nome").value, mat=document.getElementById("mat").value.trim();
   const cod=document.getElementById("cod").value.trim().toUpperCase();
   const out=document.getElementById("out");
-  const m=cod.match(/^ED-(\d\d)-([0-9A-F]{8})$/);
-  if(!/^\d\d$/.test(mat)||!m){out.innerHTML='<p class="bad">Formato inválido (matrícula com 2 dígitos; código ED-XX-XXXXXXXX).</p>';return}
-  if(m[1]!==mat){out.innerHTML='<p class="bad">A matrícula do código ('+m[1]+') não bate com a informada ('+mat+').</p>';return}
-  const alvo=parseInt(m[2],16)>>>0;
+  const m=cod.match(/^(EDW|ED)-(\d\d)-([0-9A-F]{8})$/);
+  if(!/^\d\d$/.test(mat)||!m){out.innerHTML='<p class="bad">Formato inválido (matrícula com 2 dígitos; código EDW-XX-XXXXXXXX ou ED-XX-XXXXXXXX).</p>';return}
+  if(m[2]!==mat){out.innerHTML='<p class="bad">A matrícula do código ('+m[2]+') não bate com a informada ('+mat+').</p>';return}
+  const alvo=parseInt(m[3],16)>>>0;const web=m[1]==='EDW',NB=web?20:13,ROT=web?ROT20:ROT13,PA=web?9:6,PB=web?18:12;
   const variantes=[["ASCII (como o C)",norm1(nome)],["sem acentos (NFD)",norm2(nome)]];
   for(const [rot,nm] of variantes){
-    for(let mask=0;mask<8192;mask++){
+    for(let mask=0;mask<(1<<NB);mask++){
       if(fnv(nm+"|"+mat+"|"+mask)===alvo){
         let a=0,b=0,bon=0,rows="";
-        for(let k=0;k<13;k++){const ok=(mask>>k)&1;if(ok){if(k<6)a++;else if(k<12)b++;else bon++}
+        for(let k=0;k<NB;k++){const ok=(mask>>k)&1;if(ok){if(k<PA)a++;else if(k<PB)b++;else bon++}
           rows+='<tr><td>'+ROT[k]+'</td><td class="'+(ok?'ok">OK':'bad">FALHOU')+'</td></tr>'}
-        out.innerHTML='<p class="ok">Código válido para "'+nm+'" / '+mat+'.</p><p>Parte A: <b>'+a+'/6</b> · Parte B: <b>'+b+'/6</b> · Bônus: <b>'+bon+'/1</b> · Total: <b>'+(a+b)+'/12</b> (+'+bon+' bônus)</p><table><tr><th>Exercício</th><th>Resultado</th></tr>'+rows+'</table>'+(rot!==variantes[0][0]?'<p class="note">Validou só pela normalização "'+rot+'": o nome tem acento ou símbolo; confira se bate com o que o aluno digitou em NOME.</p>':'');
+        out.innerHTML='<p class="ok">Código válido para "'+nm+'" / '+mat+'.</p><p>Parte A: <b>'+a+'/'+PA+'</b> · Parte B: <b>'+b+'/'+(PB-PA)+'</b> · Bônus: <b>'+bon+'/'+(NB-PB)+'</b> · Total: <b>'+(a+b)+'/'+PB+'</b> (+'+bon+' bônus)</p><table><tr><th>Exercício</th><th>Resultado</th></tr>'+rows+'</table>'+(rot!==variantes[0][0]?'<p class="note">Validou só pela normalização "'+rot+'": o nome tem acento ou símbolo; confira se bate com o que o aluno digitou em NOME.</p>':'');
         return}}}
   out.innerHTML='<p class="bad">Código NÃO confere com este nome e matrícula. Causas: nome digitado diferente do NOME do arquivo, matrícula errada, código copiado de outro aluno ou editado.</p>';
 }
